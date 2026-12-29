@@ -14,9 +14,9 @@
 - [x] **README & Architecture Docs**: Complete [README.md](../README.md), [architecture.md](architecture.md), [api-specification.md](api-specification.md), and [testing-plan.md](testing-plan.md).
 - [x] **Secret & Credential Protection**: `server/.env` and `server/.env.test` ignored by Git; zero credentials in tracked files, commit history, or frontend bundles.
 - [x] **Partial Screenshots Captured**: `dashboard.png`, `applications.png`, and `add-application.png` saved in [docs/screenshots/](screenshots/).
+- [x] **GitHub Repository Published**: Pushed `main` branch to `https://github.com/SuhasVarmaGadiraju/careertrack-mern.git`.
 
 ## Remaining Manual Tasks Before Final Submission
 
 - [ ] **Remaining Screenshots**: Capture `application-details.png` and `mobile-dashboard.png` in `docs/screenshots/` (see [docs/screenshots/README.md](screenshots/README.md)).
 - [ ] **Manual Mobile/Details Browser Check**: Complete the `375px` mobile drawer and `/applications/:id` manual check in Chrome/Edge DevTools.
-- [ ] **GitHub Repository Creation & Push**: Create a public GitHub repository, update `<repository-url>` in `README.md`, and push commits.
