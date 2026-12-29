@@ -1,0 +1,20 @@
+{
+  "name": "careertrack",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CareerTrack – Job Application & Placement Tracker (MERN Stack)",
+  "scripts": {
+    "dev": "concurrently -n CLIENT,SERVER -c cyan,green \"npm --prefix client run dev\" \"npm --prefix server run dev\"",
+    "client": "npm --prefix client run dev",
+    "server": "npm --prefix server run dev",
+    "build": "npm --prefix client run build",
+    "install:all": "npm install && npm --prefix client install && npm --prefix server install",
+    "lint": "npm --prefix client run lint && npm --prefix server run lint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "prettier": "^3.5.3"
+  }
+}
