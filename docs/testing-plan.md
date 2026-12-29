@@ -1,67 +1,63 @@
-# CareerTrack – Testing Plan
-
-> **Note**: This document defines the verification strategy for Phase 1 through Phase 4. Test execution results will only be recorded after tests are actually written and run in their respective phases.
+# CareerTrack – Testing Plan & Verification
 
 ---
 
 ## 1. Testing Objectives
 
-- Verify API contract compliance, input validation, and error handling.
-- Ensure MongoDB persistence, querying, filtering, and aggregation behave accurately.
-- Verify frontend UI rendering, form validation, routing, and responsive layout.
-- Confirm zero regressions when adding new features.
+- Verify REST API contract compliance, input validation, and centralized error handling.
+- Ensure MongoDB persistence, search/filtering/sorting, and dashboard aggregations are accurate.
+- Verify React component rendering, accessibility, UTC date formatting, and form validation.
+- Keep all destructive database tests strictly isolated to `careertrack_test`.
 
 ---
 
-## 2. Backend Testing Strategy
+## 2. Automated Test Architecture
 
-- **Tools**: Node.js built-in test runner (`node --test`) + Supertest.
-- **Test Location**: `server/tests/`
+### Backend & End-to-End HTTP Suites (`server/tests/`)
 
-### Implemented Backend Test Suites (Phase 2 & Phase 3)
+- **Tools**: Node.js built-in test runner (`node --test --test-concurrency=1`) + Supertest.
+- **Suites**:
+  1. `healthAndMiddleware.test.js` — `GET /api/health`, Helmet headers, `404` handler, malformed JSON (`400`), oversized payload (`413`), and production `500` error masking.
+  2. `validation.test.js` — Missing/whitespace fields, invalid enums, invalid dates, invalid URLs, unexpected fields, malformed ObjectIds, empty `PATCH` bodies, invalid query params, plus `parseStrictDate` and `escapeRegex` unit tests.
+  3. `applicationsIntegration.test.js` — Full CRUD lifecycle, partial updates, clearing optional fields, isolated deletion, search/filter/sort, and dynamic `/api/dashboard/stats` against `careertrack_test`.
+  4. `e2eWorkflow.test.js` — Boots an isolated HTTP server on an ephemeral port connected exclusively to `careertrack_test` and runs `Create -> Retrieve -> Search -> Filter -> Update -> Dashboard -> Delete` over real `fetch` requests.
 
-1. **Health & Middleware (`healthAndMiddleware.test.js`)**
-   - `GET /api/health` returns `200 OK`, expected JSON structure, and Helmet security headers.
-   - Unknown endpoints return `404`.
-   - Malformed JSON returns `400`, oversized JSON returns `413`, and production mode masks internal `500` error details.
-2. **Validation & Helpers (`validation.test.js`)**
-   - Rejects missing/whitespace required fields, invalid enums, invalid dates, invalid URLs, unexpected fields, malformed ObjectIds, empty `PATCH` payloads, and invalid query parameters with `400`.
-   - Unit tests `parseStrictDate`, `escapeRegex`, `validateCreateApplication`, and `validateUpdateApplication`.
-3. **Applications & Dashboard Integration (`applicationsIntegration.test.js`)**
-   - Loads `MONGODB_TEST_URI` from `server/.env` and explicitly deletes `MONGODB_URI` in the test process so it can never fall back to the development database.
-   - Enforces pre-connection and post-connection checks requiring `mongoose.connection.name === 'careertrack_test'` (aborts immediately if `careertrack` or missing).
-   - Tracks created document IDs and cleans up only test-created records via `deleteMany({ _id: { $in: createdIds } })`.
-   - Verifies empty DB stats, full CRUD lifecycle (defaults, timestamps, partial updates, clearing optional fields, isolated deletion, `404` checks), case-insensitive & special-character search, filters, sorting, combined queries, and dynamic dashboard stats.
+### Test Database Isolation Safeguards
 
-### Phase 3 & Phase 5 Recorded Test Results
+- Integration and E2E suites load `MONGODB_TEST_URI` from `server/.env` and immediately delete `process.env.MONGODB_URI` so tests can never fall back to the development database.
+- Pre-connection and post-connection assertions abort immediately if the target database is not `careertrack_test`.
+- Every test-created document `_id` is tracked in `createdIds` and cleaned up via `deleteMany({ _id: { $in: createdIds } })` with an additional `mongoose.connection.name === 'careertrack_test'` guard.
 
-- **Backend & E2E Suite (`npm test` -> `node --test --test-concurrency=1 tests/*.test.js`)**:
-  - **24 passed, 0 failed, 0 skipped** across **5 suites** (`healthAndMiddleware`, `validation`, `applicationsIntegration`, `e2eWorkflow` against `careertrack_test`).
-  - Sequential execution (`--test-concurrency=1`) prevents parallel test files from racing on the shared `careertrack_test` database.
-- **Frontend Suite (`npm run test:client` -> `vitest run`)**:
-  - **12 passed, 0 failed** across **2 files** (`utilsAndServices.test.js`, `componentsAndForms.test.jsx`), covering UTC date formatting, form/URL validation, Axios error extraction, `StatusBadge`, `LoadingSpinner`, `EmptyState`, `ErrorState`, and `ApplicationForm` validation/submission.
-- **Known Limitation**: Interactive browser-based visual inspection via Chrome DevTools could not run automatically because Chrome remote debugging was not active; manual browser verification steps are provided in the Phase 5 report.
+### Frontend Suites (`client/src/tests/`)
+
+- **Tools**: Vitest (`^5.1.2`), React Testing Library (`^16.3.3`), jsdom.
+- **Suites**:
+  1. `utilsAndServices.test.js` — UTC date formatting (`formatDisplayDate`, `toDateInputValue`), `validateApplicationForm`, `isValidHttpUrl`, `extractErrorMessage`, `extractFieldErrors`, and `isRequestCanceled` (Axios + native `AbortError`).
+  2. `componentsAndForms.test.jsx` — `StatusBadge` (all 5 statuses), `LoadingSpinner`, `EmptyState`, `ErrorState`, `ApplicationForm` validation/sanitization/error preservation, and `ConfirmDialog` accessibility (Cancel focus, Tab/Shift+Tab trapping, Escape, loading lock, focus restoration/fallback).
 
 ---
 
-## 3. Frontend Testing & Verification Strategy
+## 3. Latest Verified Results
 
-1. **Build & Lint Verification**
-   - `npm run lint` passes with zero errors in both `client/` and `server/`.
-   - `npm run build` (`vite build`) produces a clean production bundle.
-2. **Component & Flow Verification**
-   - Dashboard renders summary cards, Recharts status distribution chart, recent applications, and upcoming interviews.
-   - Empty states render meaningfully when no applications exist.
-   - Create/Edit forms validate required fields and display accessible inline errors.
-   - Delete action requires explicit confirmation via modal dialog before calling `DELETE /api/applications/:id`.
-   - Responsive check across Desktop (`1280px+`), Tablet (`768px`), and Mobile (`375px`).
+- **Backend & E2E (`npm test`)**: **24 passed, 0 failed, 0 skipped** across **5 suites**.
+- **Frontend (`npm run test:client`)**: **14 passed, 0 failed** across **2 files**.
+- **Linting (`npm run lint`)**: **0 errors** (`client` + `server`).
+- **Formatting (`npm run format:check`)**: **All matched files pass**.
+- **Production Build (`npm run build`)**: Passed (`index` `267.32 kB`, lazy `DashboardPage` `369.19 kB`).
+
+> **Scope Distinction**: Backend E2E tests verify full HTTP-to-MongoDB workflows against `careertrack_test`, and frontend tests verify components/forms in `jsdom`. They do not replace interactive browser verification across real viewports.
 
 ---
 
-## 4. Phase 1 Verification Checklist
+## 4. Manual Browser Verification Checklist
 
-- [ ] `npm install` succeeds across root, `client/`, and `server/`
-- [ ] `GET /api/health` responds with `200 OK`
-- [ ] Vite dev server starts and serves the React placeholder
-- [ ] `npm run lint` passes in both `client/` and `server/`
-- [ ] `.env` files are ignored by Git and no secrets are committed
+1. **Desktop (`1280px` / `1440px`)**:
+   - Open `http://localhost:5173/` and confirm Dashboard KPIs, Recharts donut chart, Recent Applications, and Upcoming Interviews render cleanly.
+   - Create an application on `/applications/new` (verify inline validation on empty submit, then save a valid record).
+   - Search, filter by status/jobType, sort newest/oldest, and clear filters on `/applications`.
+   - Open `/applications/:id`, verify external URL opens in a new tab, edit status on `/applications/:id/edit`, and verify Dashboard updates.
+   - Delete a record via `ConfirmDialog` (test `Tab`, `Shift+Tab`, `Escape`, Cancel, and Confirm).
+2. **Tablet (`768px`) & Mobile (`375px`)**:
+   - Open DevTools device mode and verify zero horizontal overflow (`scrollWidth <= innerWidth`).
+   - Open and close the mobile navigation drawer via the hamburger button and `Escape`.
+   - Confirm `/applications` switches cleanly to the mobile card layout with accessible View/Edit/Delete buttons.

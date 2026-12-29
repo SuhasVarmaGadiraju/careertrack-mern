@@ -204,6 +204,10 @@ textarea {
   gap: var(--space-6);
 }
 
+.main-content:focus {
+  outline: none;
+}
+
 /* Preview Mode Banner */
 .preview-banner {
   display: flex;

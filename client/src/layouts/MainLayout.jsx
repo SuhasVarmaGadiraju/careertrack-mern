@@ -52,7 +52,7 @@ export function MainLayout() {
           <div style={{ width: 40 }} aria-hidden="true" />
         </header>
 
-        <main className="main-content">
+        <main className="main-content" tabIndex={-1}>
           {previewMode && (
             <div className="preview-banner" role="status">
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>

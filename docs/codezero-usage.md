@@ -88,4 +88,66 @@ This log records genuine development, code review, refactoring, and debugging ta
 
 ---
 
+### Activity 3: Frontend API Client & Cancellation Review
+
+- **Date**: 2026-12-29
+- **Phase**: Phase 6 (Final Quality Review)
+- **Tool**: Frigga CodeZero VS Code Extension (Review only; CodeZero did not directly modify files)
+- **Task Performed**: Reviewed `client/src/services/apiClient.js` for timeout configuration, error normalization, request cancellation handling, and scope alignment.
+
+1. **Findings Received from CodeZero**:
+   - The Axios client uses a `10000ms` timeout and returns a user-friendly timeout message.
+   - Error handling distinguishes backend errors, timeout errors, network errors, and generic failures.
+   - Field-level backend validation errors are converted into a frontend field-message map.
+   - Axios request cancellation is detected using `axios.isCancel`, `CanceledError`, and `ERR_CANCELED`.
+   - Authentication configuration is absent because CareerTrack is intentionally single-user.
+   - CodeZero concluded that no modifications were needed.
+
+2. **Independently Verified Findings**:
+   - Confirmed all 5 observations against `client/src/services/apiClient.js` and `client/src/tests/utilsAndServices.test.js`.
+   - Identified one edge case not covered by CodeZero's conclusion: native `AbortError` (`error?.name === 'AbortError'`) was not explicitly checked in `isRequestCanceled`.
+
+3. **Findings Accepted or Rejected**:
+   - Accepted all 5 descriptive findings; refined the "no modifications needed" conclusion by adding native `AbortError` support.
+
+4. **Actual Changes Made**:
+   - Updated `isRequestCanceled` in `client/src/services/apiClient.js` to also match `error?.name === 'AbortError'`.
+   - Added a unit test for `AbortError` in `client/src/tests/utilsAndServices.test.js`.
+
+5. **Verification Results & Final Outcome**:
+   - `npm run test:client` passed with the new `AbortError` assertion. `apiClient.js` handles both Axios and native abort cancellations cleanly.
+
+---
+
+### Activity 4: Modal Dialog Accessibility Review
+
+- **Date**: 2026-12-29
+- **Phase**: Phase 6 (Final Quality Review)
+- **Tool**: Frigga CodeZero VS Code Extension (Review only; CodeZero did not directly modify files)
+- **Task Performed**: Reviewed `client/src/components/ui/ConfirmDialog.jsx` for keyboard accessibility, focus management, and modal ARIA semantics.
+
+1. **Findings Received from CodeZero**:
+   - Missing initial focus management and keyboard focus trapping within the modal.
+   - Missing focus restoration when the modal closes.
+
+2. **Independently Verified Findings**:
+   - Confirmed both findings in `ConfirmDialog.jsx`: opening the dialog left focus on the background trigger button, `Tab` could escape the dialog, and closing did not restore focus to the trigger (or a fallback if the trigger was removed after deletion).
+   - Verified `role="dialog"`, `aria-modal="true"`, `aria-labelledby`, `aria-describedby`, `Escape` cancellation, and `loading` button disabling were already present.
+
+3. **Findings Accepted or Rejected**:
+   - Accepted both findings.
+
+4. **Actual Changes Made**:
+   - Updated `ConfirmDialog.jsx` using React refs and effects (`dialogRef`, `cancelButtonRef`, `previousFocusRef`) to:
+     - Focus the **Cancel** button on open.
+     - Trap `Tab` and `Shift+Tab` inside the dialog's focusable elements.
+     - Restore focus to the triggering element on close, or fall back to `<main className="main-content" tabIndex={-1}>` (added in `MainLayout.jsx`) if the trigger was removed from the DOM.
+     - Preserve `Escape` cancellation (blocked while `loading`) and clean up listeners on unmount.
+   - Added two automated accessibility tests in `client/src/tests/componentsAndForms.test.jsx`.
+
+5. **Verification Results & Final Outcome**:
+   - `npm run test:client` passed all tests including `ConfirmDialog` focus, Tab trapping, Escape, loading lock, and focus restoration/fallback assertions.
+
+---
+
 _Space reserved below for future genuine CodeZero activities._

@@ -82,6 +82,7 @@ describe('API Error Extraction Utilities', () => {
     expect(extractErrorMessage({ message: 'Network Error' })).toMatch(/Unable to reach/);
     expect(extractErrorMessage({ code: 'ECONNABORTED' })).toMatch(/timed out/);
     expect(isRequestCanceled({ name: 'CanceledError' })).toBe(true);
+    expect(isRequestCanceled({ name: 'AbortError' })).toBe(true);
     expect(isRequestCanceled({ code: 'ERR_CANCELED' })).toBe(true);
   });
 });

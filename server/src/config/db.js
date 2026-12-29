@@ -1,8 +1,8 @@
 import mongoose from 'mongoose';
 
 const MONGOOSE_OPTIONS = {
-  serverSelectionTimeoutMS: 5000,
-  connectTimeoutMS: 10000,
+  serverSelectionTimeoutMS: 15000,
+  connectTimeoutMS: 15000,
   socketTimeoutMS: 45000,
 };
 

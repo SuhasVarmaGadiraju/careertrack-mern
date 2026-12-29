@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { StatusBadge } from '../components/ui/StatusBadge.jsx';
 import { LoadingSpinner } from '../components/ui/LoadingSpinner.jsx';
 import { EmptyState } from '../components/ui/EmptyState.jsx';
 import { ErrorState } from '../components/ui/ErrorState.jsx';
+import { ConfirmDialog } from '../components/ui/ConfirmDialog.jsx';
 import { ApplicationForm } from '../components/applications/ApplicationForm.jsx';
 import { APPLICATION_STATUSES } from '../utils/constants.js';
 
@@ -110,5 +112,107 @@ describe('ApplicationForm Component', () => {
 
     expect(screen.getByText('Unable to reach the CareerTrack API server.')).toBeInTheDocument();
     expect(screen.getByLabelText(/Company Name/i)).toHaveValue('Test Co');
+  });
+});
+
+describe('ConfirmDialog Accessibility', () => {
+  it('focuses Cancel on open, traps Tab/Shift+Tab, handles Escape, and restores trigger focus', () => {
+    function DialogHarness() {
+      const [open, setOpen] = useState(false);
+      return (
+        <div>
+          <button type="button" onClick={() => setOpen(true)}>
+            Open Delete
+          </button>
+          <ConfirmDialog
+            isOpen={open}
+            title="Delete Application"
+            message="Confirm deletion?"
+            confirmLabel="Delete"
+            onConfirm={() => setOpen(false)}
+            onCancel={() => setOpen(false)}
+          />
+        </div>
+      );
+    }
+
+    render(<DialogHarness />);
+    const trigger = screen.getByRole('button', { name: 'Open Delete' });
+    trigger.focus();
+    fireEvent.click(trigger);
+
+    const cancelBtn = screen.getByRole('button', { name: 'Cancel' });
+    const confirmBtn = screen.getByRole('button', { name: 'Delete' });
+    expect(cancelBtn).toHaveFocus();
+
+    // Shift+Tab from first button wraps to last button
+    fireEvent.keyDown(window, { key: 'Tab', shiftKey: true });
+    expect(confirmBtn).toHaveFocus();
+
+    // Tab from last button wraps to first button
+    fireEvent.keyDown(window, { key: 'Tab' });
+    expect(cancelBtn).toHaveFocus();
+
+    // Escape closes dialog and restores focus to trigger
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+  });
+
+  it('prevents Escape/repeated confirmation while loading and uses fallback focus if trigger removed', () => {
+    const onCancel = vi.fn();
+    function FallbackHarness() {
+      const [showTrigger, setShowTrigger] = useState(true);
+      const [open, setOpen] = useState(false);
+      return (
+        <main className="main-content" tabIndex={-1}>
+          {showTrigger && (
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(true);
+              }}
+            >
+              Remove Row
+            </button>
+          )}
+          <ConfirmDialog
+            isOpen={open}
+            title="Delete"
+            message="Confirm?"
+            confirmLabel="Delete"
+            loading={false}
+            onConfirm={() => {
+              setShowTrigger(false);
+              setOpen(false);
+            }}
+            onCancel={onCancel}
+          />
+        </main>
+      );
+    }
+
+    const { rerender } = render(
+      <ConfirmDialog
+        isOpen
+        title="Delete"
+        message="Confirm?"
+        confirmLabel="Delete"
+        loading
+        onConfirm={vi.fn()}
+        onCancel={onCancel}
+      />
+    );
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(onCancel).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Delete' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeDisabled();
+
+    rerender(<FallbackHarness />);
+    const trigger = screen.getByRole('button', { name: 'Remove Row' });
+    trigger.focus();
+    fireEvent.click(trigger);
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    expect(screen.getByRole('main')).toHaveFocus();
   });
 });

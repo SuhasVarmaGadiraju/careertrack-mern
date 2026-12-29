@@ -40,6 +40,9 @@ export const extractFieldErrors = (error) => {
 };
 
 export const isRequestCanceled = (error) =>
-  axios.isCancel(error) || error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED';
+  axios.isCancel(error) ||
+  error?.name === 'CanceledError' ||
+  error?.name === 'AbortError' ||
+  error?.code === 'ERR_CANCELED';
 
 export default apiClient;
