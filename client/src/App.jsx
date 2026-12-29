@@ -1,25 +1,43 @@
-import { Briefcase } from 'lucide-react';
-import './App.css';
+import { Suspense, lazy } from 'react';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { MainLayout } from './layouts/MainLayout.jsx';
+import { LoadingSpinner } from './components/ui/LoadingSpinner.jsx';
+
+const DashboardPage = lazy(() =>
+  import('./pages/DashboardPage.jsx').then((m) => ({ default: m.DashboardPage }))
+);
+const ApplicationsPage = lazy(() =>
+  import('./pages/ApplicationsPage.jsx').then((m) => ({ default: m.ApplicationsPage }))
+);
+const AddApplicationPage = lazy(() =>
+  import('./pages/AddApplicationPage.jsx').then((m) => ({ default: m.AddApplicationPage }))
+);
+const ApplicationDetailsPage = lazy(() =>
+  import('./pages/ApplicationDetailsPage.jsx').then((m) => ({ default: m.ApplicationDetailsPage }))
+);
+const EditApplicationPage = lazy(() =>
+  import('./pages/EditApplicationPage.jsx').then((m) => ({ default: m.EditApplicationPage }))
+);
+const NotFoundPage = lazy(() =>
+  import('./pages/NotFoundPage.jsx').then((m) => ({ default: m.NotFoundPage }))
+);
 
 function App() {
   return (
-    <main className="placeholder-container">
-      <div className="placeholder-card">
-        <div className="placeholder-header">
-          <span className="placeholder-icon">
-            <Briefcase size={24} />
-          </span>
-          <div>
-            <h1>CareerTrack</h1>
-            <p className="placeholder-subtitle">Job Application &amp; Placement Tracker</p>
-          </div>
-        </div>
-        <p className="placeholder-description">
-          Phase 1 environment initialized. Frontend and backend scaffolding are ready for Phase 2
-          development.
-        </p>
-      </div>
-    </main>
+    <BrowserRouter>
+      <Suspense fallback={<LoadingSpinner label="Loading page..." />}>
+        <Routes>
+          <Route element={<MainLayout />}>
+            <Route path="/" element={<DashboardPage />} />
+            <Route path="/applications" element={<ApplicationsPage />} />
+            <Route path="/applications/new" element={<AddApplicationPage />} />
+            <Route path="/applications/:id" element={<ApplicationDetailsPage />} />
+            <Route path="/applications/:id/edit" element={<EditApplicationPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+        </Routes>
+      </Suspense>
+    </BrowserRouter>
   );
 }
 

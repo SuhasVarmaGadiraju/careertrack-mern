@@ -61,14 +61,14 @@ describe('Applications & Dashboard MongoDB Integration (careertrack_test)', () =
   });
 
   afterEach(async () => {
-    if (createdIds.length > 0) {
+    if (createdIds.length > 0 && mongoose.connection.name === 'careertrack_test') {
       await Application.deleteMany({ _id: { $in: createdIds } });
       createdIds.length = 0;
     }
   });
 
   after(async () => {
-    if (createdIds.length > 0) {
+    if (createdIds.length > 0 && mongoose.connection.name === 'careertrack_test') {
       await Application.deleteMany({ _id: { $in: createdIds } });
       createdIds.length = 0;
     }

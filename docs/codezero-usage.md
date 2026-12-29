@@ -61,4 +61,31 @@ This log records genuine development, code review, refactoring, and debugging ta
 
 ---
 
-_Space reserved below for future genuine CodeZero activities (Phase 3+ Frontend & Final Review)._
+### Activity 2: Integration Test Safety Review
+
+- **Date**: 2026-12-29
+- **Phase**: Phase 4 (Pre-implementation Review of Phase 3 Tests)
+- **Tool**: Frigga CodeZero VS Code Extension (Review only; CodeZero did not directly modify files)
+- **Purpose**: Review `server/tests/applicationsIntegration.test.js` for database isolation, test database safeguards, and test record cleanup.
+
+1. **Actual Findings Provided by CodeZero**:
+   - Finding 1: The integration tests enforce the `careertrack_test` database name before and after connecting to MongoDB.
+   - Finding 2: Test records are tracked using `createdIds` and cleanup deletes only those records.
+   - Finding 3: Suggested a possible risk from a misconfigured `TEST_DB_URI`.
+
+2. **Independently Verified Findings**:
+   - Verified Finding 1: `before()` checks `TEST_DB_URI` is non-empty, checks `extractDbName(TEST_DB_URI) === 'careertrack_test'` (and not `'careertrack'`), and checks `mongoose.connection.name === 'careertrack_test'` after connecting.
+   - Verified Finding 2: `createdIds` tracks every test-created document `_id`, and `afterEach`/`after` delete only `{ _id: { $in: createdIds } }`.
+
+3. **Rejected / Unconfirmed Recommendation**:
+   - Finding 3 ("possible risk from misconfigured `TEST_DB_URI`") was not treated as an active bug because it contradicts Finding 1: `before()` already aborts before any test runs if `TEST_DB_URI` is missing or targets any database other than `careertrack_test`.
+
+4. **Defensive Change Implemented**:
+   - Added an explicit `mongoose.connection.name === 'careertrack_test'` guard in the `afterEach` and `after` cleanup hooks in `server/tests/applicationsIntegration.test.js` as an extra layer of defense.
+
+5. **Verification Results**:
+   - Re-ran `npm test` after the defensive guard; all 23 backend tests passed (0 failed, 0 skipped).
+
+---
+
+_Space reserved below for future genuine CodeZero activities._

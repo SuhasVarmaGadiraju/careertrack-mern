@@ -2,7 +2,7 @@
 
 CareerTrack is a full-stack MERN web application built to help students, graduates, and job seekers organize job applications, track recruitment stages, manage upcoming interviews, and monitor placement progress from a centralized dashboard.
 
-> **Current Status**: **Phase 3 Complete** — Backend REST APIs, Mongoose `Application` model, validation, security headers, MongoDB Atlas connection (`careertrack`), and full automated unit + integration test suite (`careertrack_test`, 23/23 passing) are verified. The React dashboard UI is pending the next phase.
+> **Current Status**: **Phase 5 Complete** — Full-stack MERN integration is complete and verified: React frontend (`http://localhost:5173`), Express API (`http://localhost:5000`), MongoDB Atlas (`careertrack`), route-based lazy loading, `AbortController` request cancellation, 12 automated frontend tests, and 24 automated backend/E2E tests (`careertrack_test`).
 
 ---
 
@@ -110,11 +110,12 @@ npm run client
 npm run server
 ```
 
-Run backend automated tests (integration tests require `MONGODB_TEST_URI` targeting `careertrack_test` in `server/.env`):
+Run automated tests:
 
 ```bash
-npm test              # Complete suite (unit + MongoDB integration)
-npm run test:unit     # Unit, middleware & validation tests only
+npm test                  # Backend unit, integration & E2E tests (24 tests, careertrack_test)
+npm run test:client       # Frontend Vitest unit & component tests (12 tests)
+npm run test:unit         # Backend unit, middleware & validation tests only
 npm run test:integration  # Isolated careertrack_test integration tests
 ```
 

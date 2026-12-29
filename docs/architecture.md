@@ -17,15 +17,20 @@ The repository uses a clean monorepo-style separation between the React frontend
 +-----------------------+                         +-----------------------+                      +-------------------+
 ```
 
-### Frontend Architecture (`client/src/`)
+### Frontend Architecture (`client/src/`) — Implemented (Phase 4)
 
-- **`layouts/`**: Shared page shells such as the responsive sidebar + topbar dashboard layout.
-- **`pages/`**: Route-level views (Dashboard, Applications List, Application Details, Add/Edit Application).
-- **`components/`**: Reusable UI primitives (StatCard, StatusBadge, ApplicationTable, ApplicationForm, ConfirmDialog, Toast/Notification, EmptyState, LoadingSpinner).
-- **`services/`**: Centralized Axios instance (`apiClient.js`) and domain service modules (`applicationService.js`, `dashboardService.js`).
-- **`hooks/`**: Custom React hooks for data fetching, debounced search, and modal/toast state.
-- **`utils/`**: Pure formatting helpers (date formatting, status color mapping, URL validation).
-- **`styles/`**: CSS design system tokens (`variables.css`) and global utility/component styles.
+- **`layouts/`**: `MainLayout.jsx` (responsive shell, mobile topbar, toast notifications, dev-only preview toggle) and `Sidebar.jsx` (deep navy navigation + mobile drawer).
+- **`pages/`**: `DashboardPage.jsx` (`/`), `ApplicationsPage.jsx` (`/applications`), `AddApplicationPage.jsx` (`/applications/new`), `ApplicationDetailsPage.jsx` (`/applications/:id`), `EditApplicationPage.jsx` (`/applications/:id/edit`), and `NotFoundPage.jsx` (`*`).
+- **`components/ui/`**: Reusable accessible primitives (`Button`, `Input`, `Select`, `SearchInput`, `Textarea`, `Card`, `StatusBadge`, `LoadingSpinner`, `SkeletonLoader`, `EmptyState`, `ErrorState`, `ConfirmDialog`, `Toast`, `PageHeader`, `ResponsiveTable`).
+- **`components/dashboard/`**: `StatCard`, `StatusDistributionChart` (Recharts donut chart), `RecentApplicationsTable`, `UpcomingInterviewsList`.
+- **`components/applications/`**: `ApplicationFilters` and reusable `ApplicationForm` (shared by Add and Edit pages).
+- **`services/`**: Axios instance (`apiClient.js`), `applicationService.js`, `dashboardService.js`, and dev-only `previewFixtures.js`.
+- **`utils/`**: `constants.js`, UTC-safe `dateUtils.js`, and backend-aligned `validation.js`.
+- **`styles/`**: CSS design system tokens (`variables.css`) and responsive styles (`global.css`).
+
+- **`App.jsx`**: Route-based code splitting with `React.lazy` and `Suspense`, keeping the initial entry bundle small and isolating the Recharts-heavy `DashboardPage` chunk.
+- **Request Safety**: `AbortController` cancels stale in-flight Axios requests on rapid search/navigation; `isValidHttpUrl` guards external `jobUrl` links before rendering.
+- **Preview Mode**: Development-only (`import.meta.env.DEV`), never mixed with MongoDB data, and never used as an automatic fallback on API errors.
 
 ### Backend Architecture (`server/src/`)
 

@@ -33,13 +33,14 @@
    - Tracks created document IDs and cleans up only test-created records via `deleteMany({ _id: { $in: createdIds } })`.
    - Verifies empty DB stats, full CRUD lifecycle (defaults, timestamps, partial updates, clearing optional fields, isolated deletion, `404` checks), case-insensitive & special-character search, filters, sorting, combined queries, and dynamic dashboard stats.
 
-### Phase 3 Recorded Backend Test Results
+### Phase 3 & Phase 5 Recorded Test Results
 
-- **Command**: `npm test` (`node --test tests/*.test.js` against MongoDB Atlas `careertrack_test`)
-- **Result**: **23 passed, 0 failed, 0 skipped** across **4 suites** (`16.57s`).
-- **Identified & Fixed Issues**:
-  - Updated `applicationsIntegration.test.js` to load `server/.env` via `dotenv`, remove `MONGODB_URI` from the test process, enforce `careertrack_test` isolation, and replace unbounded `deleteMany({})` with tracked `createdIds` cleanup.
-  - Removed leftover `"careertrack": "file:.."` from `server/package.json` and added `test:unit` / `test:integration` scripts.
+- **Backend & E2E Suite (`npm test` -> `node --test --test-concurrency=1 tests/*.test.js`)**:
+  - **24 passed, 0 failed, 0 skipped** across **5 suites** (`healthAndMiddleware`, `validation`, `applicationsIntegration`, `e2eWorkflow` against `careertrack_test`).
+  - Sequential execution (`--test-concurrency=1`) prevents parallel test files from racing on the shared `careertrack_test` database.
+- **Frontend Suite (`npm run test:client` -> `vitest run`)**:
+  - **12 passed, 0 failed** across **2 files** (`utilsAndServices.test.js`, `componentsAndForms.test.jsx`), covering UTC date formatting, form/URL validation, Axios error extraction, `StatusBadge`, `LoadingSpinner`, `EmptyState`, `ErrorState`, and `ApplicationForm` validation/submission.
+- **Known Limitation**: Interactive browser-based visual inspection via Chrome DevTools could not run automatically because Chrome remote debugging was not active; manual browser verification steps are provided in the Phase 5 report.
 
 ---
 
