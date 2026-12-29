@@ -15,24 +15,31 @@
 
 ## 2. Backend Testing Strategy
 
-- **Tools**: Node.js built-in test runner (`node --test`) or Vitest/Jest + Supertest (to be finalized in Phase 2).
+- **Tools**: Node.js built-in test runner (`node --test`) + Supertest.
 - **Test Location**: `server/tests/`
 
-### Planned Test Suites
+### Implemented Backend Test Suites (Phase 2 & Phase 3)
 
-1. **Health Endpoint (`health.test.js`)**
-   - `GET /api/health` returns `200 OK` and expected JSON structure.
-2. **Application CRUD & Validation (`applications.test.js`)**
-   - `POST /api/applications` creates a valid application and returns `201`.
-   - `POST /api/applications` rejects missing required fields (`companyName`, `jobRole`, `jobType`, `location`) with `400`.
-   - `POST /api/applications` rejects invalid enum values (`status`, `jobType`) and malformed `jobUrl` with `400`.
-   - `GET /api/applications` returns all applications sorted newest-first by default.
-   - `GET /api/applications?search=...&status=...&jobType=...&sort=oldest` filters and sorts accurately.
-   - `GET /api/applications/:id` returns `400` for malformed ObjectId and `404` for non-existent ID.
-   - `PATCH /api/applications/:id` updates status or fields and returns `200`.
-   - `DELETE /api/applications/:id` removes the record and returns `200`.
-3. **Dashboard Statistics (`dashboard.test.js`)**
-   - `GET /api/dashboard/stats` returns accurate counts per status, success rate, recent applications (limit 5), and upcoming interviews (future `interviewDate` sorted ascending).
+1. **Health & Middleware (`healthAndMiddleware.test.js`)**
+   - `GET /api/health` returns `200 OK`, expected JSON structure, and Helmet security headers.
+   - Unknown endpoints return `404`.
+   - Malformed JSON returns `400`, oversized JSON returns `413`, and production mode masks internal `500` error details.
+2. **Validation & Helpers (`validation.test.js`)**
+   - Rejects missing/whitespace required fields, invalid enums, invalid dates, invalid URLs, unexpected fields, malformed ObjectIds, empty `PATCH` payloads, and invalid query parameters with `400`.
+   - Unit tests `parseStrictDate`, `escapeRegex`, `validateCreateApplication`, and `validateUpdateApplication`.
+3. **Applications & Dashboard Integration (`applicationsIntegration.test.js`)**
+   - Loads `MONGODB_TEST_URI` from `server/.env` and explicitly deletes `MONGODB_URI` in the test process so it can never fall back to the development database.
+   - Enforces pre-connection and post-connection checks requiring `mongoose.connection.name === 'careertrack_test'` (aborts immediately if `careertrack` or missing).
+   - Tracks created document IDs and cleans up only test-created records via `deleteMany({ _id: { $in: createdIds } })`.
+   - Verifies empty DB stats, full CRUD lifecycle (defaults, timestamps, partial updates, clearing optional fields, isolated deletion, `404` checks), case-insensitive & special-character search, filters, sorting, combined queries, and dynamic dashboard stats.
+
+### Phase 3 Recorded Backend Test Results
+
+- **Command**: `npm test` (`node --test tests/*.test.js` against MongoDB Atlas `careertrack_test`)
+- **Result**: **23 passed, 0 failed, 0 skipped** across **4 suites** (`16.57s`).
+- **Identified & Fixed Issues**:
+  - Updated `applicationsIntegration.test.js` to load `server/.env` via `dotenv`, remove `MONGODB_URI` from the test process, enforce `careertrack_test` isolation, and replace unbounded `deleteMany({})` with tracked `createdIds` cleanup.
+  - Removed leftover `"careertrack": "file:.."` from `server/package.json` and added `test:unit` / `test:integration` scripts.
 
 ---
 

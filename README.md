@@ -2,7 +2,7 @@
 
 CareerTrack is a full-stack MERN web application built to help students, graduates, and job seekers organize job applications, track recruitment stages, manage upcoming interviews, and monitor placement progress from a centralized dashboard.
 
-> **Current Status**: **Phase 1 Complete** — Project scaffolding, architecture, API specification, tooling, basic React placeholder, and Express `/api/health` endpoint are set up. Full CRUD APIs, database connection, and dashboard UI will be implemented in subsequent phases.
+> **Current Status**: **Phase 3 Complete** — Backend REST APIs, Mongoose `Application` model, validation, security headers, MongoDB Atlas connection (`careertrack`), and full automated unit + integration test suite (`careertrack_test`, 23/23 passing) are verified. The React dashboard UI is pending the next phase.
 
 ---
 
@@ -82,17 +82,20 @@ npm run install:all
 
 ### 3. Configure Environment Variables
 
-Copy the example environment files (never commit actual `.env` files):
+Create `server/.env` from `server/.env.example` (never commit `.env` files):
 
 ```bash
-# Backend
 cp server/.env.example server/.env
-
-# Frontend
 cp client/.env.example client/.env
 ```
 
-### 4. Run Development Servers
+- **Local MongoDB**: Set `MONGODB_URI=mongodb://127.0.0.1:27017/careertrack` and `MONGODB_TEST_URI=mongodb://127.0.0.1:27017/careertrack_test`
+- **MongoDB Atlas**: Set `MONGODB_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/careertrack?retryWrites=true&w=majority` and `MONGODB_TEST_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/careertrack_test?retryWrites=true&w=majority`
+- **Troubleshooting**: If startup fails with `MONGODB_URI is required` or `MongoServerSelectionError`, ensure `server/.env` exists, your local `mongod` service is running (or your Atlas IP allowlist and credentials are valid).
+
+> **Security Note**: CareerTrack is a single-user application intended for local development or trusted demonstration environments. Do not expose the unauthenticated backend as a public multi-user service.
+
+### 4. Run Development Servers & Tests
 
 Start both the React frontend (`http://localhost:5173`) and Express backend (`http://localhost:5000`) concurrently:
 
@@ -107,10 +110,12 @@ npm run client
 npm run server
 ```
 
-Verify the backend health endpoint:
+Run backend automated tests (integration tests require `MONGODB_TEST_URI` targeting `careertrack_test` in `server/.env`):
 
 ```bash
-curl http://localhost:5000/api/health
+npm test              # Complete suite (unit + MongoDB integration)
+npm run test:unit     # Unit, middleware & validation tests only
+npm run test:integration  # Isolated careertrack_test integration tests
 ```
 
 ### 5. Linting & Formatting

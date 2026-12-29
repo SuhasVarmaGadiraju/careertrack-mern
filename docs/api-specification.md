@@ -49,8 +49,8 @@ All request and response bodies use `application/json`.
 ### 1. Health Check
 
 - **Method & Path**: `GET /api/health`
-- **Status**: Implemented in Phase 1
-- **Description**: Verifies that the Express server is running and responsive.
+- **Status**: Implemented (Phase 1, enhanced in Phase 2)
+- **Description**: Verifies that the Express server is running and reports Mongoose connection state.
 - **Response (`200 OK`)**:
 
 ```json
@@ -58,6 +58,7 @@ All request and response bodies use `application/json`.
   "status": "ok",
   "service": "CareerTrack API",
   "environment": "development",
+  "database": "connected",
   "timestamp": "2026-12-29T12:00:00.000Z"
 }
 ```
@@ -67,7 +68,7 @@ All request and response bodies use `application/json`.
 ### 2. List Job Applications
 
 - **Method & Path**: `GET /api/applications`
-- **Status**: Planned (Phase 2)
+- **Status**: Implemented (Phase 2)
 - **Description**: Retrieves all job applications with optional search, filtering, and sorting.
 - **Query Parameters**:
   - `search` (string, optional): Case-insensitive partial match on `companyName` or `jobRole`.
@@ -107,7 +108,7 @@ All request and response bodies use `application/json`.
 ### 3. Get Single Job Application
 
 - **Method & Path**: `GET /api/applications/:id`
-- **Status**: Planned (Phase 2)
+- **Status**: Implemented (Phase 2)
 - **Description**: Retrieves detailed information for a single application by MongoDB ObjectId.
 - **Response (`200 OK`)**:
 
@@ -127,7 +128,7 @@ All request and response bodies use `application/json`.
 ### 4. Create Job Application
 
 - **Method & Path**: `POST /api/applications`
-- **Status**: Planned (Phase 2)
+- **Status**: Implemented (Phase 2)
 - **Description**: Creates a new job application record.
 - **Request Body**:
 
@@ -164,9 +165,9 @@ All request and response bodies use `application/json`.
 ### 5. Update Job Application
 
 - **Method & Path**: `PATCH /api/applications/:id`
-- **Status**: Planned (Phase 2)
+- **Status**: Implemented (Phase 2)
 - **Description**: Partially updates an existing job application (including quick status updates).
-- **Request Body**: Any subset of the fields allowed in `POST /api/applications`.
+- **Request Body**: Any subset of the fields allowed in `POST /api/applications`. Optional fields can be cleared (`interviewDate: null`, `jobUrl: null` or `""`, `notes: null` or `""`). Empty bodies or unsupported fields are rejected with `400`.
 - **Response (`200 OK`)**: Returns `{ "success": true, "data": <updatedApplication> }`.
 - **Error Responses**:
   - `400 Bad Request`: Invalid ObjectId or validation failure on supplied fields.
@@ -177,7 +178,7 @@ All request and response bodies use `application/json`.
 ### 6. Delete Job Application
 
 - **Method & Path**: `DELETE /api/applications/:id`
-- **Status**: Planned (Phase 2)
+- **Status**: Implemented (Phase 2)
 - **Description**: Permanently deletes a job application record.
 - **Response (`200 OK`)**:
 
@@ -197,8 +198,11 @@ All request and response bodies use `application/json`.
 ### 7. Dashboard Statistics
 
 - **Method & Path**: `GET /api/dashboard/stats`
-- **Status**: Planned (Phase 2)
-- **Description**: Returns aggregated placement metrics, status distribution counts, recent applications, and upcoming interviews for the dashboard.
+- **Status**: Implemented (Phase 2)
+- **Description**: Returns aggregated placement metrics, status distribution counts, recent applications (newest 5), and upcoming interviews (`interviewDate >= now` in UTC, excluding `Selected` and `Rejected` statuses, sorted ascending).
+- **Metric Definitions**:
+  - `successRate`: `(Selected / Total) * 100`, rounded to 1 decimal place (`0` when `Total === 0`).
+  - `interviewRate`: `(Current Interview Status / Total) * 100`, rounded to 1 decimal place. This represents the **current interview-stage rate**, not a historical interview conversion rate, because status history is not stored.
 - **Response (`200 OK`)**:
 
 ```json

@@ -29,13 +29,13 @@ The repository uses a clean monorepo-style separation between the React frontend
 
 ### Backend Architecture (`server/src/`)
 
-- **`config/`**: Environment-driven configuration such as `db.js` for MongoDB connection (supports both local MongoDB and MongoDB Atlas via `MONGODB_URI`).
+- **`config/`**: Environment validation (`env.js`) and MongoDB connection/disconnection (`db.js`, supporting local MongoDB and Atlas via `MONGODB_URI` with timeouts).
 - **`models/`**: Mongoose schemas and models (`Application.js`).
-- **`validators/`**: Request payload and query parameter validation rules.
-- **`controllers/`**: Request/response orchestration, delegating persistence to Mongoose models and forwarding errors to centralized middleware.
-- **`routes/`**: Express Router definitions mapping HTTP endpoints to controllers.
-- **`middleware/`**: Cross-cutting concerns (`notFoundHandler`, `errorHandler`, request validation middleware).
-- **`utils/`**: Shared backend helpers (custom `AppError` class, async handler wrapper, query builders).
+- **`validators/`**: Request payload, ObjectId, and query parameter validation rules (`applicationValidator.js`).
+- **`controllers/`**: Request/response orchestration (`healthController.js`, `applicationController.js`, `dashboardController.js`).
+- **`routes/`**: Express Router definitions (`healthRoutes.js`, `applicationRoutes.js`, `dashboardRoutes.js`).
+- **`middleware/`**: Cross-cutting concerns (`errorHandler.js` with 400/404/413/500/503 mapping, `validationMiddleware.js`).
+- **`utils/`**: Shared backend helpers (`AppError.js`, `asyncHandler.js`, `dateUtils.js` for UTC date normalization and regex escaping).
 
 ---
 
@@ -70,6 +70,6 @@ The repository uses a clean monorepo-style separation between the React frontend
 ## 4. Design & Engineering Principles
 
 - **Separation of Concerns**: Routes only declare endpoints; controllers handle HTTP translation; middleware handles errors; models own schema rules.
-- **Security & Configuration**: All secrets (`MONGODB_URI`, `PORT`, `CLIENT_URL`) are injected via `.env` and excluded from Git.
-- **Single-User Scope**: No authentication or multi-tenancy is included in this assessment version.
+- **Security & Configuration**: `helmet` security headers, `x-powered-by` disabled, `100kb` JSON body limit, controlled `CLIENT_URL` CORS, strict input/query validation, and `.env` excluded from Git.
+- **Single-User Scope**: Intended for local development or trusted demonstration environments without authentication or multi-tenancy. Do not expose the unauthenticated backend as a public multi-user service.
 - **No Overengineering**: Plain JavaScript (ES6+ modules), standard Express middleware, and CSS custom properties keep the codebase approachable and maintainable.
